@@ -1,0 +1,404 @@
+{
+  "stage": 2,
+  "label": "Бэкенд + БД",
+  "date": "2026-11-25T14:39:01",
+  "docker_db": {
+    "compose_ps": "NAME                   IMAGE                                                COMMAND                  SERVICE    CREATED         STATUS                   PORTS\ntariffscope-adminer    dockerhub.timeweb.cloud/library/adminer:4            \"entrypoint.sh docke…\"   adminer    6 minutes ago   Up 6 minutes             0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp\ntariffscope-backend    tariffscope-backend                                  \"uvicorn app.main:ap…\"   backend    6 minutes ago   Up 6 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp\ntariffscope-db         dockerhub.timeweb.cloud/library/postgres:16-alpine   \"docker-entrypoint.s…\"   db         6 minutes ago   Up 6 minutes (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp\ntariffscope-frontend   tariffscope-frontend                                 \"/docker-entrypoint.…\"   frontend   6 minutes ago   Up 6 minutes             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp\n",
+    "docker_stats": "NAME                   CPU %     MEM USAGE / LIMIT\ntariffscope-frontend   0.00%     15.22MiB / 5.784GiB\ntariffscope-adminer    0.01%     8.488MiB / 5.784GiB\ntariffscope-backend    0.29%     70.35MiB / 5.784GiB\ntariffscope-db         4.68%     44.8MiB / 5.784GiB\nopen-webui             0.85%     429.2MiB / 5.784GiB\n",
+    "images": "CONTAINER              REPOSITORY                                 TAG                 PLATFORM            IMAGE ID            SIZE                CREATED\ntariffscope-adminer    dockerhub.timeweb.cloud/library/adminer    4                   linux/amd64         c1c24d89d06f        46.7MB              3 months ago\ntariffscope-backend    tariffscope-backend                        latest              linux/amd64         0bcaa01fb73f        67.5MB              6 minutes ago\ntariffscope-db         dockerhub.timeweb.cloud/library/postgres   16-alpine           linux/amd64         f2f98726820d        116MB               6 days ago\ntariffscope-frontend   tariffscope-frontend                       latest              linux/amd64         74319c8c7dd0        21MB                6 minutes ago\n",
+    "tables": "                                              List of relations\n Schema |         Name         | Type  |    Owner    | Persistence | Access method |    Size    | Description \n--------+----------------------+-------+-------------+-------------+---------------+------------+-------------\n public | events               | table | tariffscope | permanent   | heap          | 16 kB      | \n public | favorites            | table | tariffscope | permanent   | heap          | 0 bytes    | \n public | operators            | table | tariffscope | permanent   | heap          | 16 kB      | \n public | tariff_discounts     | table | tariffscope | permanent   | heap          | 48 kB      | \n public | tariff_price_history | table | tariffscope | permanent   | heap          | 8192 bytes | \n public | tariffs              | table | tariffscope | permanent   | heap          | 48 kB      | \n public | users                | table | tariffscope | permanent   | heap          | 8192 bytes | \n(7 rows)\n\n",
+    "columns_tariffs": "                             Table \"public.tariffs\"\n       Column       |           Type           | Collation | Nullable | Default \n--------------------+--------------------------+-----------+----------+---------\n id                 | character varying(40)    |           | not null | \n operator_id        | integer                  |           | not null | \n external_id        | character varying(128)   |           | not null | \n name               | character varying(128)   |           | not null | \n category           | character varying(16)    |           | not null | \n price_value        | numeric(10,2)            |           | not null | \n price_period       | character varying(10)    |           | not null | \n price_monthly      | numeric(10,2)            |           | not null | \n price_old          | numeric(10,2)            |           |          | \n internet_gb        | numeric(8,2)             |           |          | \n internet_unlimited | boolean                  |           | not null | \n minutes            | integer                  |           |          | \n minutes_unlimited  | boolean                  |           | not null | \n sms                | integer                  |           |          | \n sms_unlimited      | boolean                  |           | not null | \n is_constructor     | boolean                  |           | not null | \n source_url         | character varying(512)   |           | not null | \n collected_at       | date                     |           | not null | \n is_active          | boolean                  |           | not null | \n updated_at         | timestamp with time zone |           | not null | \nIndexes:\n    \"tariffs_pkey\" PRIMARY KEY, btree (id)\n    \"ix_tariffs_operator_id\" btree (operator_id)\n    \"ix_tariffs_price_monthly\" btree (price_monthly)\n    \"uq_tariff_operator_external\" UNIQUE CONSTRAINT, btree (operator_id, external_id)\nForeign-key constraints:\n    \"tariffs_operator_id_fkey\" FOREIGN KEY (operator_id) REFERENCES operators(id) ON DELETE CASCADE\nReferenced by:\n    TABLE \"events\" CONSTRAINT \"events_tariff_id_fkey\" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE SET NULL\n    TABLE \"favorites\" CONSTRAINT \"favorites_tariff_id_fkey\" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE CASCADE\n    TABLE \"tariff_discounts\" CONSTRAINT \"tariff_discounts_tariff_id_fkey\" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE CASCADE\n    TABLE \"tariff_price_history\" CONSTRAINT \"tariff_price_history_tariff_id_fkey\" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE CASCADE\n\n",
+    "counts": "        table         | count \n----------------------+-------\n operators            |     6\n tariffs              |    49\n tariff_discounts     |    41\n tariff_price_history |    49\n users                |     0\n favorites            |     0\n events               |     1\n(7 rows)\n\n operator | tariffs | min_rub | avg_rub \n----------+---------+---------+---------\n МТС      |       9 |  530.00 | 1256.25\n Билайн   |      15 |  500.00 | 1127.86\n МегаФон  |      10 |  557.70 | 1188.63\n Т2       |       9 |  550.00 |  831.25\n Yota     |       6 |  294.06 |  475.99\n Летай    |       0 |         |        \n(6 rows)\n\n   type    | count \n-----------+-------\n page_view |     1\n(1 row)\n\n",
+    "db_size": " pg_size_pretty \n----------------\n 8175 kB\n(1 row)\n\n",
+    "pytest": "app/routers/catalog.py:39:121: E501 Line too long (123 > 120)\n   |\n39 | @router.get(\"/operators\", response_model=list[OperatorWithStats], summary=\"Операторы с числом тарифов и минимальной ценой\")\n   |                                                                                                                         ^^^ E501\n40 | def list_operators(db: Session = Depends(get_db)):\n41 |     counts = (\n   |\n\napp/routers/catalog.py:72:121: E501 Line too long (126 > 120)\n   |\n70 |         raise HTTPException(404, \"Оператор не найден\")\n71 |     stmt = svc.apply_sort(svc.base_query().where(Tariff.operator_id == op.id), \"price_asc\")\n72 |     return OperatorDetail(operator=svc.to_operator_out(op), tariffs=[svc.to_tariff_out(t) for t in db.scalars(stmt).unique()])\n   |                                                                                                                         ^^^^^^ E501\n   |\n\napp/routers/catalog.py:102:121: E501 Line too long (124 > 120)\n    |\n100 |     )\n101 |     items, total, page, pages = svc.paginate(db, svc.apply_sort(stmt, sort), page, page_size)\n102 |     return TariffPage(items=[svc.to_tariff_out(t) for t in items], total=total, page=page, pages=pages, page_size=page_size)\n    |                                                                                                                         ^^^^ E501\n    |\n\napp/routers/health.py:23:121: E501 Line too long (129 > 120)\n   |\n21 |         return JSONResponse(\n22 |             status_code=503,\n23 |             content={\"status\": \"degraded\", \"database\": f\"error: {exc.__class__.__name__}\", \"tariffs\": 0, \"version\": __version__},\n   |                                                                                                                         ^^^^^^^^^ E501\n24 |         )\n25 |     return {\"status\": \"ok\", \"database\": \"ok\", \"tariffs\": count, \"version\": __version__}\n   |\n\napp/security.py:42:121: E501 Line too long (122 > 120)\n   |\n40 | def create_token(user: User) -> str:\n41 |     now = datetime.now(timezone.utc)\n42 |     payload = {\"sub\": str(user.id), \"email\": user.email, \"iat\": now, \"exp\": now + timedelta(hours=settings.jwt_ttl_hours)}\n   |                                                                                                                         ^^ E501\n43 |     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)\n   |\n\ntests/test_api.py:90:121: E501 Line too long (137 > 120)\n   |\n88 |     assert reg.status_code == 201\n89 |     token = reg.json()[\"accessToken\"]\n90 |     assert client.post(\"/api/auth/register\", json={\"name\": \"Тест\", \"email\": \"test@example.ru\", \"password\": \"secret1\"}).status_code == 409\n   |                                                                                                                         ^^^^^^^^^^^^^^^^^ E501\n91 |     assert client.post(\"/api/auth/login\", json={\"email\": \"test@example.ru\", \"password\": \"wrong\"}).status_code == 401\n92 |     login = client.post(\"/api/auth/login\", json={\"email\": \"test@example.ru\", \"password\": \"secret1\"})\n   |\n\nFound 6 errors.\n........                                                                 [100%]\n=============================== warnings summary ===============================\n../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40\n  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n8 passed, 1 warning in 2.11s\n Container tariffscope-backend-run-07930f5726fb Creating \n Container tariffscope-backend-run-07930f5726fb Created \nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\n[notice] A new release of pip is available: 25.0.1 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n"
+  },
+  "bundle": {
+    "js_initial_kb": 208.76,
+    "js_initial_gzip_kb": 66.14,
+    "files": [
+      {
+        "file": "index-Bk0_GpRZ.css",
+        "kb": 14.81,
+        "gzip_kb": 3.84
+      },
+      {
+        "file": "index-DZOuYa-0.js",
+        "kb": 208.76,
+        "gzip_kb": 66.14
+      }
+    ],
+    "js_total_kb": 208.76,
+    "js_total_gzip_kb": 66.14,
+    "js_entry_kb": 208.76,
+    "js_entry_gzip_kb": 66.14,
+    "js_chunks": 1,
+    "css_kb": 14.81,
+    "css_gzip_kb": 3.84
+  },
+  "api": {
+    "GET /api/health": {
+      "median_ms": 12.4,
+      "p95_ms": 27.3,
+      "server_median_ms": 4.3,
+      "size_kb": 0.06
+    },
+    "GET /api/meta": {
+      "median_ms": 13.3,
+      "p95_ms": 22.8,
+      "server_median_ms": 6.4,
+      "size_kb": 0.11
+    },
+    "GET /api/operators": {
+      "median_ms": 19.7,
+      "p95_ms": 39.4,
+      "server_median_ms": 7.2,
+      "size_kb": 1.56
+    },
+    "GET /api/tariffs (страница каталога)": {
+      "median_ms": 27.4,
+      "p95_ms": 39.5,
+      "server_median_ms": 10.5,
+      "size_kb": 6.4
+    },
+    "GET /api/tariffs (фильтры Т2, 20 ГБ, до 800 ₽)": {
+      "median_ms": 33.0,
+      "p95_ms": 48.0,
+      "server_median_ms": 15.4,
+      "size_kb": 1.71
+    },
+    "GET /api/tariffs (сортировка цена за 1 ГБ)": {
+      "median_ms": 29.5,
+      "p95_ms": 47.5,
+      "server_median_ms": 13.6,
+      "size_kb": 6.47
+    },
+    "GET /api/tariffs/{id}": {
+      "median_ms": 26.4,
+      "p95_ms": 46.5,
+      "server_median_ms": 13.2,
+      "size_kb": 0.76
+    },
+    "GET /api/compare": {
+      "median_ms": 18.3,
+      "p95_ms": 35.9,
+      "server_median_ms": 7.8,
+      "size_kb": 1.29
+    },
+    "POST /api/recommendations": {
+      "median_ms": 17.2,
+      "p95_ms": 38.1,
+      "server_median_ms": 11.1,
+      "size_kb": 2.12
+    }
+  },
+  "lighthouse_home": {
+    "runs": [
+      {
+        "performance": 89,
+        "fcp_s": 1.5,
+        "lcp_s": 1.87,
+        "tbt_ms": 64,
+        "cls": 0,
+        "si_s": 13.69,
+        "tti_s": 1.87,
+        "bytes_kb": 87.1,
+        "requests": 8
+      },
+      {
+        "performance": 89,
+        "fcp_s": 1.52,
+        "lcp_s": 1.85,
+        "tbt_ms": 60,
+        "cls": 0,
+        "si_s": 13.62,
+        "tti_s": 1.85,
+        "bytes_kb": 87.1,
+        "requests": 8
+      }
+    ],
+    "median": {
+      "performance": 89.0,
+      "fcp_s": 1.51,
+      "lcp_s": 1.86,
+      "tbt_ms": 62.0,
+      "cls": 0.0,
+      "si_s": 13.655,
+      "tti_s": 1.86,
+      "bytes_kb": 87.1,
+      "requests": 8.0
+    }
+  },
+  "lighthouse_catalog": {
+    "runs": [
+      {
+        "performance": 89,
+        "fcp_s": 1.51,
+        "lcp_s": 1.84,
+        "tbt_ms": 76,
+        "cls": 0,
+        "si_s": 14.05,
+        "tti_s": 1.84,
+        "bytes_kb": 88.0,
+        "requests": 7
+      },
+      {
+        "performance": 90,
+        "fcp_s": 1.46,
+        "lcp_s": 1.75,
+        "tbt_ms": 30,
+        "cls": 0,
+        "si_s": 12.71,
+        "tti_s": 1.75,
+        "bytes_kb": 88.0,
+        "requests": 7
+      },
+      {
+        "performance": 89,
+        "fcp_s": 1.44,
+        "lcp_s": 1.8,
+        "tbt_ms": 77,
+        "cls": 0,
+        "si_s": 14.02,
+        "tti_s": 1.8,
+        "bytes_kb": 88.0,
+        "requests": 7
+      }
+    ],
+    "median": {
+      "performance": 89,
+      "fcp_s": 1.46,
+      "lcp_s": 1.8,
+      "tbt_ms": 76,
+      "cls": 0,
+      "si_s": 14.02,
+      "tti_s": 1.8,
+      "bytes_kb": 88.0,
+      "requests": 7
+    }
+  },
+  "baseline_stage1": {
+    "bundle": {
+      "js_initial_kb": 204.93,
+      "js_initial_gzip_kb": 64.81,
+      "files": [
+        {
+          "file": "index-D7IUuDRk.js",
+          "kb": 204.93,
+          "gzip_kb": 64.81
+        },
+        {
+          "file": "index-WTHV-kO2.css",
+          "kb": 14.19,
+          "gzip_kb": 3.68
+        }
+      ],
+      "js_total_kb": 204.93,
+      "js_total_gzip_kb": 64.81,
+      "js_entry_kb": 204.93,
+      "js_entry_gzip_kb": 64.81,
+      "js_chunks": 1,
+      "css_kb": 14.19,
+      "css_gzip_kb": 3.68
+    },
+    "lighthouse_home": {
+      "runs": [
+        {
+          "performance": 87,
+          "fcp_s": 2.04,
+          "lcp_s": 2.04,
+          "tbt_ms": 79,
+          "cls": 0,
+          "si_s": 14.76,
+          "tti_s": 2.19,
+          "bytes_kb": 260.0,
+          "requests": 4
+        },
+        {
+          "performance": 89,
+          "fcp_s": 2.01,
+          "lcp_s": 2.01,
+          "tbt_ms": 35,
+          "cls": 0,
+          "si_s": 9.39,
+          "tti_s": 2.23,
+          "bytes_kb": 260.0,
+          "requests": 4
+        },
+        {
+          "performance": 97,
+          "fcp_s": 2.02,
+          "lcp_s": 2.02,
+          "tbt_ms": 69,
+          "cls": 0,
+          "si_s": 2.02,
+          "tti_s": 2.27,
+          "bytes_kb": 260.0,
+          "requests": 4
+        }
+      ],
+      "median": {
+        "performance": 89,
+        "fcp_s": 2.02,
+        "lcp_s": 2.02,
+        "tbt_ms": 69,
+        "cls": 0,
+        "si_s": 9.39,
+        "tti_s": 2.23,
+        "bytes_kb": 260.0,
+        "requests": 4
+      }
+    }
+  },
+  "browser_vitals": {
+    "/": {
+      "ttfb_ms": 13,
+      "dom_ms": 104,
+      "load_ms": 104,
+      "fcp_ms": 224,
+      "lcp_ms": 224,
+      "api_requests": 5,
+      "api_max_ms": 41,
+      "api_kb": 3
+    },
+    "/tariffs": {
+      "ttfb_ms": 2,
+      "dom_ms": 19,
+      "load_ms": 19,
+      "fcp_ms": 56,
+      "lcp_ms": 56,
+      "api_requests": 4,
+      "api_max_ms": 29,
+      "api_kb": 3.7
+    },
+    "/tariffs?operator=t2&minGb=20&maxPrice=800": {
+      "ttfb_ms": 3,
+      "dom_ms": 21,
+      "load_ms": 21,
+      "fcp_ms": 64,
+      "lcp_ms": 64,
+      "api_requests": 4,
+      "api_max_ms": 33,
+      "api_kb": 2.4
+    },
+    "/tariffs?q=zzzz": {
+      "ttfb_ms": 4,
+      "dom_ms": 32,
+      "load_ms": 33,
+      "fcp_ms": 84,
+      "lcp_ms": 184,
+      "api_requests": 4,
+      "api_max_ms": 51,
+      "api_kb": 2
+    },
+    "/tariffs/t2-63990f": {
+      "ttfb_ms": 3,
+      "dom_ms": 22,
+      "load_ms": 22,
+      "fcp_ms": 72,
+      "lcp_ms": 72,
+      "api_requests": 5,
+      "api_max_ms": 37,
+      "api_kb": 3.6
+    },
+    "/operators": {
+      "ttfb_ms": 5,
+      "dom_ms": 26,
+      "load_ms": 26,
+      "fcp_ms": 80,
+      "lcp_ms": 100,
+      "api_requests": 3,
+      "api_max_ms": 19,
+      "api_kb": 1.7
+    },
+    "/operators/mts": {
+      "ttfb_ms": 3,
+      "dom_ms": 24,
+      "load_ms": 25,
+      "fcp_ms": 68,
+      "lcp_ms": 100,
+      "api_requests": 3,
+      "api_max_ms": 29,
+      "api_kb": 2.7
+    },
+    "/operators/letai": {
+      "ttfb_ms": 4,
+      "dom_ms": 33,
+      "load_ms": 33,
+      "fcp_ms": 96,
+      "lcp_ms": 116,
+      "api_requests": 3,
+      "api_max_ms": 43,
+      "api_kb": 1.2
+    },
+    "/compare?ids=t2-63990f,t2-dd1bee,beeline-961f4b": {
+      "ttfb_ms": 3,
+      "dom_ms": 23,
+      "load_ms": 24,
+      "fcp_ms": 72,
+      "lcp_ms": 132,
+      "api_requests": 5,
+      "api_max_ms": 49,
+      "api_kb": 2.8
+    },
+    "/login": {
+      "ttfb_ms": 7,
+      "dom_ms": 33,
+      "load_ms": 34,
+      "fcp_ms": 72,
+      "lcp_ms": 72,
+      "api_requests": 2,
+      "api_max_ms": 15,
+      "api_kb": 0.6
+    },
+    "/register": {
+      "ttfb_ms": 10,
+      "dom_ms": 34,
+      "load_ms": 35,
+      "fcp_ms": 72,
+      "lcp_ms": 72,
+      "api_requests": 2,
+      "api_max_ms": 20,
+      "api_kb": 0.6
+    },
+    "/no-such-page": {
+      "ttfb_ms": 3,
+      "dom_ms": 20,
+      "load_ms": 20,
+      "fcp_ms": 56,
+      "lcp_ms": 56,
+      "api_requests": 2,
+      "api_max_ms": 17,
+      "api_kb": 0.6
+    },
+    "/tariffs?simulateError=1": {
+      "ttfb_ms": 4,
+      "dom_ms": 24,
+      "load_ms": 24,
+      "fcp_ms": 76,
+      "lcp_ms": 76,
+      "api_requests": 1,
+      "api_max_ms": 13,
+      "api_kb": 0.3
+    }
+  },
+  "renders": {
+    "runs": [
+      {
+        "commits": 13,
+        "cards": 88
+      },
+      {
+        "commits": 13,
+        "cards": 88
+      },
+      {
+        "commits": 13,
+        "cards": 88
+      }
+    ],
+    "median": {
+      "commits": 13,
+      "cards": 88
+    }
+  }
+}

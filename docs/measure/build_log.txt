@@ -1,0 +1,23 @@
+
+> tariffscope@0.1.0 build
+> vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 68 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                        [39m[1m[2m  0.98 kB[22m[1m[22m[2m │ gzip:  0.65 kB[22m
+[2mdist/[22m[35massets/index-Bk0_GpRZ.css         [39m[1m[2m 15.16 kB[22m[1m[22m[2m │ gzip:  3.94 kB[22m
+[2mdist/[22m[36massets/NotFoundPage-CXvx3bxb.js   [39m[1m[2m  0.39 kB[22m[1m[22m[2m │ gzip:  0.35 kB[22m
+[2mdist/[22m[36massets/FavoritesPage-D6_2Ldk4.js  [39m[1m[2m  0.90 kB[22m[1m[22m[2m │ gzip:  0.66 kB[22m
+[2mdist/[22m[36massets/OperatorsPage-hthrWjTg.js  [39m[1m[2m  1.06 kB[22m[1m[22m[2m │ gzip:  0.66 kB[22m
+[2mdist/[22m[36massets/OperatorPage-NhqZOnQV.js   [39m[1m[2m  1.32 kB[22m[1m[22m[2m │ gzip:  0.85 kB[22m
+[2mdist/[22m[36massets/ComparePage-jmxMeXg4.js    [39m[1m[2m  3.23 kB[22m[1m[22m[2m │ gzip:  1.76 kB[22m
+[2mdist/[22m[36massets/AuthPages-DHUauJ6-.js      [39m[1m[2m  3.36 kB[22m[1m[22m[2m │ gzip:  1.47 kB[22m
+[2mdist/[22m[36massets/WizardPage-CApgcmBQ.js     [39m[1m[2m  3.45 kB[22m[1m[22m[2m │ gzip:  1.82 kB[22m
+[2mdist/[22m[36massets/TariffPage-g9-YV2Oq.js     [39m[1m[2m  3.52 kB[22m[1m[22m[2m │ gzip:  1.85 kB[22m
+[2mdist/[22m[36massets/CatalogPage-B2oBaPEu.js    [39m[1m[2m  5.26 kB[22m[1m[22m[2m │ gzip:  2.32 kB[22m
+[2mdist/[22m[36massets/index-B94Z8Y5z.js          [39m[1m[2m 27.35 kB[22m[1m[22m[2m │ gzip: 10.17 kB[22m
+[2mdist/[22m[36massets/vendor-BSRH-IKl.js         [39m[1m[2m164.45 kB[22m[1m[22m[2m │ gzip: 53.65 kB[22m
+[32m✓ built in 1.07s[39m

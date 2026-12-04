@@ -1,0 +1,31 @@
+# зависимости и сборка
+node_modules
+dist
+.vite
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/
+
+# журналы и секреты
+*.log
+backend/logs/
+.env
+.env.*
+!.env.example
+
+# IDE и система
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# текст курсовой не выкладываем в открытый доступ (антиплагиат), он сдаётся отдельно
+docs/*.docx
+~$*.docx
+# большие служебные файлы
+*.bmp

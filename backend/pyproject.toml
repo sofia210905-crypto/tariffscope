@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B008"]  # Depends(...) в аргументах по умолчанию — штатный приём FastAPI
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

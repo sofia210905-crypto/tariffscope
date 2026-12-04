@@ -1,0 +1,132 @@
+=== compose_ps ===
+NAME                   IMAGE                                                COMMAND                  SERVICE    CREATED          STATUS                            PORTS
+tariffscope-adminer    dockerhub.timeweb.cloud/library/adminer:4            "entrypoint.sh docke…"   adminer    37 minutes ago   Up 37 minutes                     0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+tariffscope-backend    tariffscope-backend                                  "uvicorn app.main:ap…"   backend    6 seconds ago    Up 3 seconds (health: starting)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+tariffscope-db         dockerhub.timeweb.cloud/library/postgres:16-alpine   "docker-entrypoint.s…"   db         37 minutes ago   Up 37 minutes (healthy)           0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+tariffscope-frontend   tariffscope-frontend                                 "/docker-entrypoint.…"   frontend   5 seconds ago    Up 2 seconds                      0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+
+=== docker_stats ===
+NAME                   CPU %     MEM USAGE / LIMIT
+tariffscope-frontend   0.00%     16.51MiB / 5.784GiB
+tariffscope-backend    0.40%     87.22MiB / 5.784GiB
+tariffscope-adminer    0.01%     15.05MiB / 5.784GiB
+tariffscope-db         0.00%     36.21MiB / 5.784GiB
+open-webui             0.83%     320.1MiB / 5.784GiB
+
+
+=== images ===
+CONTAINER              REPOSITORY                                 TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+tariffscope-adminer    dockerhub.timeweb.cloud/library/adminer    4                   linux/amd64         c1c24d89d06f        46.7MB              3 months ago
+tariffscope-backend    tariffscope-backend                        latest              linux/amd64         8d1b95b49393        67.5MB              37 minutes ago
+tariffscope-db         dockerhub.timeweb.cloud/library/postgres   16-alpine           linux/amd64         f2f98726820d        116MB               6 days ago
+tariffscope-frontend   tariffscope-frontend                       latest              linux/amd64         ddf3ac4271c2        21.1MB              About a minute ago
+
+
+=== tables ===
+                                              List of relations
+ Schema |         Name         | Type  |    Owner    | Persistence | Access method |    Size    | Description 
+--------+----------------------+-------+-------------+-------------+---------------+------------+-------------
+ public | events               | table | tariffscope | permanent   | heap          | 16 kB      | 
+ public | favorites            | table | tariffscope | permanent   | heap          | 8192 bytes | 
+ public | operators            | table | tariffscope | permanent   | heap          | 16 kB      | 
+ public | tariff_discounts     | table | tariffscope | permanent   | heap          | 48 kB      | 
+ public | tariff_price_history | table | tariffscope | permanent   | heap          | 8192 bytes | 
+ public | tariffs              | table | tariffscope | permanent   | heap          | 48 kB      | 
+ public | users                | table | tariffscope | permanent   | heap          | 16 kB      | 
+(7 rows)
+
+
+
+=== columns_tariffs ===
+                             Table "public.tariffs"
+       Column       |           Type           | Collation | Nullable | Default 
+--------------------+--------------------------+-----------+----------+---------
+ id                 | character varying(40)    |           | not null | 
+ operator_id        | integer                  |           | not null | 
+ external_id        | character varying(128)   |           | not null | 
+ name               | character varying(128)   |           | not null | 
+ category           | character varying(16)    |           | not null | 
+ price_value        | numeric(10,2)            |           | not null | 
+ price_period       | character varying(10)    |           | not null | 
+ price_monthly      | numeric(10,2)            |           | not null | 
+ price_old          | numeric(10,2)            |           |          | 
+ internet_gb        | numeric(8,2)             |           |          | 
+ internet_unlimited | boolean                  |           | not null | 
+ minutes            | integer                  |           |          | 
+ minutes_unlimited  | boolean                  |           | not null | 
+ sms                | integer                  |           |          | 
+ sms_unlimited      | boolean                  |           | not null | 
+ is_constructor     | boolean                  |           | not null | 
+ source_url         | character varying(512)   |           | not null | 
+ collected_at       | date                     |           | not null | 
+ is_active          | boolean                  |           | not null | 
+ updated_at         | timestamp with time zone |           | not null | 
+Indexes:
+    "tariffs_pkey" PRIMARY KEY, btree (id)
+    "ix_tariffs_operator_id" btree (operator_id)
+    "ix_tariffs_price_monthly" btree (price_monthly)
+    "uq_tariff_operator_external" UNIQUE CONSTRAINT, btree (operator_id, external_id)
+Foreign-key constraints:
+    "tariffs_operator_id_fkey" FOREIGN KEY (operator_id) REFERENCES operators(id) ON DELETE CASCADE
+Referenced by:
+    TABLE "events" CONSTRAINT "events_tariff_id_fkey" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE SET NULL
+    TABLE "favorites" CONSTRAINT "favorites_tariff_id_fkey" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE CASCADE
+    TABLE "tariff_discounts" CONSTRAINT "tariff_discounts_tariff_id_fkey" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE CASCADE
+    TABLE "tariff_price_history" CONSTRAINT "tariff_price_history_tariff_id_fkey" FOREIGN KEY (tariff_id) REFERENCES tariffs(id) ON DELETE CASCADE
+
+
+
+=== counts ===
+        table         | count 
+----------------------+-------
+ operators            |     6
+ tariffs              |    49
+ tariff_discounts     |    41
+ tariff_price_history |    49
+ users                |     1
+ favorites            |     2
+ events               |    38
+(7 rows)
+
+ operator | tariffs | min_rub | avg_rub 
+----------+---------+---------+---------
+ МТС      |       9 |  530.00 | 1256.25
+ Билайн   |      15 |  500.00 | 1127.86
+ МегаФон  |      10 |  557.70 | 1188.63
+ Т2       |       9 |  550.00 |  831.25
+ Yota     |       6 |  294.06 |  475.99
+ Летай    |       0 |         |        
+(6 rows)
+
+      type       | count 
+-----------------+-------
+ page_view       |    29
+ compare_add     |     6
+ compare_open    |     1
+ view_tariff     |     1
+ wizard_complete |     1
+(5 rows)
+
+
+
+=== db_size ===
+ pg_size_pretty 
+----------------
+ 8215 kB
+(1 row)
+
+
+
+=== pytest ===
+ Container tariffscope-backend-run-692a56d30ec5 Creating 
+ Container tariffscope-backend-run-692a56d30ec5 Created 
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='pypi.org', port=443): Read timed out. (read timeout=15)")': /simple/pytest/
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='pypi.org', port=443): Read timed out. (read timeout=15)")': /simple/pytest/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='pypi.org', port=443): Read timed out. (read timeout=15)")': /simple/pytest/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='pypi.org', port=443): Read timed out. (read timeout=15)")': /simple/pytest/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='pypi.org', port=443): Read timed out. (read timeout=15)")': /simple/pytest/
+ERROR: Could not find a version that satisfies the requirement pytest==8.3.4 (from versions: none)
+ERROR: No matching distribution found for pytest==8.3.4
+sh: 1: pytest: not found
+

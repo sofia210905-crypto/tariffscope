@@ -1,0 +1,81 @@
+# TariffScope: запуск всего проекта одной командой
+#   docker compose up --build -d
+# Сайт:            http://localhost:8080
+# API и Swagger:   http://localhost:8000/docs
+# Просмотр БД:     http://localhost:8081  (Adminer: сервер db, пользователь/пароль/БД — tariffscope)
+#
+# Показать, что без бэкенда сайт не работает:
+#   docker compose stop backend    → сайт показывает «Сервер недоступен»
+#   docker compose start backend   → после «Повторить» данные снова на месте
+
+# Образы берутся через зеркало Docker Hub (сам Docker Hub из России часто не отвечает).
+# Другое зеркало:  $env:REGISTRY="dockerhub.timeweb.cloud/library"; docker compose up --build -d
+
+name: tariffscope
+
+services:
+  db:
+    image: ${REGISTRY:-mirror.gcr.io/library}/postgres:16-alpine
+    container_name: tariffscope-db
+    environment:
+      POSTGRES_DB: tariffscope
+      POSTGRES_USER: tariffscope
+      POSTGRES_PASSWORD: tariffscope
+    ports:
+      - "5433:5432"          # 5433 снаружи — чтобы не мешать PostgreSQL, если он уже установлен
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tariffscope -d tariffscope"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        REGISTRY: ${REGISTRY:-mirror.gcr.io/library}
+    container_name: tariffscope-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://tariffscope:tariffscope@db:5432/tariffscope
+      JWT_SECRET: ${JWT_SECRET:-tariffscope-dev-secret}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4173,http://localhost:8080
+      LOG_DIR: /app/logs
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/logs:/app/logs   # журнал запросов виден на компьютере: backend/logs/backend.log
+      - ./backend/seed:/app/seed:ro  # свежая выгрузка сборщика: docker compose exec backend python -m app.seed
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      args:
+        REGISTRY: ${REGISTRY:-mirror.gcr.io/library}
+    container_name: tariffscope-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  adminer:
+    image: ${REGISTRY:-mirror.gcr.io/library}/adminer:4
+    container_name: tariffscope-adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DESIGN: pepa-linha
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  pgdata:
