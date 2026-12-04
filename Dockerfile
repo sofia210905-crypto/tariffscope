@@ -7,7 +7,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY index.html tsconfig.json vite.config.ts ./
 COPY src ./src
-COPY public ./public
 RUN npm run build
 
 # Этап 2 — готовые файлы в nginx (в итоговом образе нет Node.js и исходников)
